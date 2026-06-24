@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>BRIDGE — by Aramark</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',system-ui,sans-serif;background:#f4f4f2;color:#1a1a18;min-width:900px;}
+strong{font-weight:500;}
+
+/* TOP BAR */
+.topbar{background:#C8102E;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;}
+.topbar-logo{color:#fff;font-size:16px;font-weight:600;letter-spacing:0.02em;}
+.topbar-logo span{font-weight:400;opacity:0.7;font-size:12px;margin-left:6px;}
+.topbar-sub{color:rgba(255,255,255,0.72);font-size:11px;margin-top:1px;}
+.topbar-right{display:flex;align-items:center;gap:8px;}
+.user-chip{background:rgba(255,255,255,0.18);border-radius:99px;padding:4px 11px;color:#fff;font-size:12px;display:flex;align-items:center;gap:6px;}
+
+/* NAV */
+.nav{background:#fff;border-bottom:1px solid #e5e5e0;display:flex;overflow-x:auto;}
+.nav-item{padding:11px 17px;font-size:13px;color:#666;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;display:flex;align-items:center;gap:6px;transition:background 0.12s;}
+.nav-item.active{color:#C8102E;border-bottom:2px solid #C8102E;font-weight:500;}
+.nav-item:hover{background:#f8f8f6;}
+
+/* MAIN LAYOUT */
+.main{display:grid;grid-template-columns:1fr 340px;gap:14px;padding:14px;max-width:1400px;margin:0 auto;}
+.left-col{display:flex;flex-direction:column;gap:14px;}
+.right-col{display:flex;flex-direction:column;gap:14px;}
+
+/* STAT ROW */
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.stat{background:#fff;border:1px solid #e5e5e0;border-radius:8px;padding:12px 14px;}
+.stat-label{font-size:11px;color:#888;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:5px;}
+.stat-val{font-size:24px;font-weight:500;color:#1a1a18;}
+.stat-val.red{color:#C8102E;}
+.stat-sub{font-size:11px;color:#888;margin-top:3px;}
+
+/* CARDS */
+.card{background:#fff;border:1px solid #e5e5e0;border-radius:12px;overflow:hidden;}
+.card-header{padding:11px 15px;border-bottom:1px solid #e5e5e0;display:flex;align-items:center;justify-content:space-between;}
+.card-title{font-size:13px;font-weight:500;color:#1a1a18;display:flex;align-items:center;gap:7px;}
+.card-action{font-size:12px;color:#C8102E;cursor:pointer;}
+
+/* MAP */
+.map-container{position:relative;height:230px;background:#dce8dc;overflow:hidden;}
+.my-location{position:absolute;width:16px;height:16px;border-radius:50%;background:#C8102E;border:3px solid #fff;box-shadow:0 0 0 4px rgba(200,16,46,0.22);}
+.radius-circle{position:absolute;border:1.5px dashed rgba(200,16,46,0.4);border-radius:50%;pointer-events:none;}
+.location-pin{position:absolute;display:flex;flex-direction:column;align-items:center;cursor:pointer;}
+.pin-dot{width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.28);}
+.pin-label{font-size:9px;font-weight:500;background:rgba(255,255,255,0.93);padding:2px 5px;border-radius:3px;margin-top:2px;white-space:nowrap;color:#222;box-shadow:0 1px 2px rgba(0,0,0,0.12);}
+.map-legend{position:absolute;bottom:7px;right:8px;display:flex;gap:9px;font-size:9px;color:#444;align-items:center;background:rgba(255,255,255,0.85);padding:4px 7px;border-radius:6px;}
+.map-legend span{display:flex;align-items:center;gap:3px;}
+.legend-dot{width:8px;height:8px;border-radius:50%;display:inline-block;}
+
+/* TICKETS */
+.ticket-list{padding:10px;}
+.ticket{padding:11px;border-radius:8px;border:1px solid #e5e5e0;margin-bottom:10px;cursor:pointer;transition:background 0.12s;}
+.ticket:hover{background:#f8f8f6;}
+.ticket:last-child{margin-bottom:0;}
+.ticket-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:7px;gap:8px;}
+.ticket-name{font-size:13px;font-weight:500;color:#1a1a18;}
+.ticket-branch{font-size:11px;color:#888;margin-top:2px;}
+.urgency{font-size:10px;font-weight:500;padding:3px 8px;border-radius:99px;white-space:nowrap;flex-shrink:0;}
+.urgency.high{background:#FCEBEB;color:#A32D2D;}
+.urgency.med{background:#FAEEDA;color:#854F0B;}
+.urgency.low{background:#EAF3DE;color:#3B6D11;}
+.ticket-meta{display:flex;gap:10px;flex-wrap:wrap;}
+.meta-item{font-size:11px;color:#888;display:flex;align-items:center;gap:4px;}
+.ticket-footer{display:flex;align-items:center;justify-content:space-between;margin-top:9px;}
+.contact-link{font-size:11px;color:#185FA5;cursor:pointer;display:flex;align-items:center;gap:3px;}
+.contact-link:hover{text-decoration:underline;}
+
+/* BUTTONS */
+.btn-red{background:#C8102E;color:#fff;border:none;border-radius:8px;padding:6px 14px;font-size:12px;cursor:pointer;font-weight:500;font-family:'Inter',sans-serif;}
+.btn-red:hover{background:#a50d26;}
+.btn-outline{background:transparent;color:#C8102E;border:1px solid #C8102E;border-radius:8px;padding:6px 14px;font-size:12px;cursor:pointer;font-weight:500;font-family:'Inter',sans-serif;}
+.btn-outline:hover{background:#FCEBEB;}
+
+/* RIGHT PANELS */
+.panel{background:#fff;border:1px solid #e5e5e0;border-radius:12px;overflow:hidden;}
+.panel-header{padding:11px 15px;border-bottom:1px solid #e5e5e0;}
+.panel-title{font-size:13px;font-weight:500;color:#1a1a18;display:flex;align-items:center;gap:7px;}
+
+/* AI CHAT */
+.ai-chat{display:flex;flex-direction:column;height:230px;}
+.ai-messages{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:9px;}
+.ai-msg{padding:9px 11px;border-radius:8px;font-size:12px;line-height:1.55;max-width:92%;}
+.ai-msg.bot{background:#f4f4f2;color:#1a1a18;align-self:flex-start;}
+.ai-msg.user{background:#C8102E;color:#fff;align-self:flex-end;}
+.ai-input-row{display:flex;gap:7px;padding:9px 11px;border-top:1px solid #e5e5e0;}
+.ai-input{flex:1;border:1px solid #e5e5e0;border-radius:8px;padding:7px 11px;font-size:12px;background:#fff;color:#1a1a18;outline:none;font-family:'Inter',sans-serif;}
+.ai-input:focus{border-color:#C8102E;}
+.ai-send{background:#C8102E;color:#fff;border:none;border-radius:8px;padding:7px 11px;font-size:13px;cursor:pointer;}
+
+/* ACTIVITY */
+.activity-list{padding:10px;}
+.activity-item{display:flex;align-items:flex-start;gap:9px;padding:8px 6px;border-bottom:1px solid #e5e5e0;font-size:12px;color:#666;}
+.activity-item:last-child{border-bottom:none;}
+.activity-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:4px;}
+
+/* IMPACT */
+.impact-body{padding:13px 15px;display:flex;flex-direction:column;gap:9px;}
+.impact-row{display:flex;justify-content:space-between;font-size:12px;}
+.impact-label{color:#888;}
+.impact-val{font-weight:500;color:#1a1a18;}
+.impact-val.green{color:#3B6D11;}
+.progress-bar{height:6px;background:#f0f0ec;border-radius:99px;overflow:hidden;}
+.progress-fill{height:100%;background:#C8102E;border-radius:99px;}
+.progress-label{font-size:11px;color:#888;}
+
+/* GREEN BADGE */
+.green-badge{display:inline-flex;align-items:center;gap:4px;background:#EAF3DE;color:#3B6D11;font-size:11px;font-weight:500;padding:3px 9px;border-radius:99px;}
+
+/* MODALS */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.42);z-index:200;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:#fff;border-radius:12px;border:1px solid #e5e5e0;width:380px;box-shadow:0 8px 32px rgba(0,0,0,0.18);overflow:hidden;}
+.modal-header{padding:13px 17px;border-bottom:1px solid #e5e5e0;display:flex;align-items:center;justify-content:space-between;}
+.modal-title{font-size:14px;font-weight:500;color:#1a1a18;}
+.modal-close{background:none;border:none;cursor:pointer;color:#888;font-size:20px;line-height:1;}
+.modal-body{padding:15px 17px;}
+.detail-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #f0f0ec;font-size:13px;}
+.detail-row:last-of-type{border-bottom:none;}
+.detail-label{color:#888;}
+.detail-val{font-weight:500;color:#1a1a18;}
+.modal-footer{padding:11px 17px;border-top:1px solid #e5e5e0;display:flex;gap:9px;}
+
+/* WARN BOXES */
+.warn-box{border-radius:8px;padding:9px 11px;font-size:12px;margin-bottom:12px;display:flex;gap:7px;align-items:flex-start;line-height:1.5;}
+.warn-box.danger{background:#FCEBEB;color:#A32D2D;}
+.warn-box.caution{background:#FAEEDA;color:#854F0B;}
+.warn-box.safe{background:#EAF3DE;color:#3B6D11;}
+
+/* SUCCESS */
+.success-green-box{margin-top:11px;padding:11px;background:#EAF3DE;border-radius:8px;}
+.success-green-title{font-size:12px;font-weight:500;color:#3B6D11;margin-bottom:3px;}
+.success-green-sub{font-size:11px;color:#3B6D11;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <div class="topbar-logo">BRIDGE <span>by Aramark</span></div>
+    <div class="topbar-sub">Branch Redistribution &amp; Inventory Distribution Gateway Exchange</div>
+  </div>
+  <div class="topbar-right">
+    <div class="user-chip"><i class="ti ti-map-pin"></i> Dallas–Fort Worth Region</div>
+    <div class="user-chip"><i class="ti ti-user"></i> J. Chester · Corrections Mgr</div>
+  </div>
+</div>
+
+<div class="nav">
+  <div class="nav-item active"><i class="ti ti-layout-dashboard"></i> Dashboard</div>
+  <div class="nav-item"><i class="ti ti-ticket"></i> Browse surplus</div>
+  <div class="nav-item"><i class="ti ti-plus"></i> Post a ticket</div>
+  <div class="nav-item"><i class="ti ti-check"></i> My claims</div>
+  <div class="nav-item"><i class="ti ti-chart-bar"></i> Analytics</div>
+  <div class="nav-item"><i class="ti ti-settings"></i> Settings</div>
+</div>
+
+<div class="main">
+  <div class="left-col">
+
+    <div class="stat-row">
+      <div class="stat">
+        <div class="stat-label">Active tickets nearby</div>
+        <div class="stat-val red">7</div>
+        <div class="stat-sub">Within 25-mile radius</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Expiring within 14 days</div>
+        <div class="stat-val">2</div>
+        <div class="stat-sub">Act soon — transfer takes 3–7 days</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Your green hero score</div>
+        <div class="stat-val">142 <span style="font-size:15px;color:#888;">pts</span></div>
+        <div class="stat-sub"><span class="green-badge"><i class="ti ti-leaf"></i> Top 15% in region</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><i class="ti ti-map"></i> Nearby surplus — 25 mi radius</div>
+        <div class="card-action">Adjust radius</div>
+      </div>
+      <div class="map-container">
+        <svg style="position:absolute;inset:0;width:100%;height:100%;" viewBox="0 0 860 230" xmlns="http://www.w3.org/2000/svg">
+          <rect width="860" height="230" fill="#dce8dc"/>
+          <rect x="0" y="105" width="860" height="8" fill="#c8d8c0" opacity="0.75"/>
+          <rect x="0" y="62" width="860" height="5" fill="#c8d8c0" opacity="0.55"/>
+          <rect x="0" y="172" width="860" height="5" fill="#c8d8c0" opacity="0.5"/>
+          <rect x="140" y="0" width="7" height="230" fill="#c8d8c0" opacity="0.6"/>
+          <rect x="350" y="0" width="9" height="230" fill="#c8d8c0" opacity="0.7"/>
+          <rect x="560" y="0" width="6" height="230" fill="#c8d8c0" opacity="0.5"/>
+          <rect x="70" y="0" width="4" height="230" fill="#c8d8c0" opacity="0.4"/>
+          <rect x="470" y="0" width="4" height="230" fill="#c8d8c0" opacity="0.4"/>
+          <rect x="720" y="0" width="4" height="230" fill="#c8d8c0" opacity="0.35"/>
+          <text x="10" y="15" font-size="10" fill="#888" font-family="Inter,sans-serif">N. Texas Region · ~25 mi radius shown · transfer est. 3–7 business days per route</text>
+        </svg>
+        <div class="radius-circle" style="width:190px;height:190px;left:50%;top:50%;transform:translate(-50%,-50%);"></div>
+        <div class="my-location" style="left:50%;top:50%;transform:translate(-50%,-50%);"></div>
+        <div style="position:absolute;left:48%;top:37%;transform:translateX(-50%);font-size:9px;font-weight:600;color:#C8102E;white-space:nowrap;">YOU · Tarrant Co. Commissary</div>
+        <div class="location-pin" style="left:25%;top:20%;" onclick="openModal('ticket1')">
+          <div class="pin-dot" style="background:#E24B4A;"></div>
+          <div class="pin-label">⚠ Lay's Chips — 480 cs</div>
+        </div>
+        <div class="location-pin" style="left:64%;top:28%;" onclick="openModal('ticket2')">
+          <div class="pin-dot" style="background:#E24B4A;"></div>
+          <div class="pin-label">⚠ Gatorade — 200 cs</div>
+        </div>
+        <div class="location-pin" style="left:72%;top:64%;" onclick="openModal('ticket3')">
+          <div class="pin-dot" style="background:#BA7517;"></div>
+          <div class="pin-label">Snickers — 300 cs</div>
+        </div>
+        <div class="location-pin" style="left:34%;top:70%;" onclick="openModal('ticket4')">
+          <div class="pin-dot" style="background:#BA7517;"></div>
+          <div class="pin-label">Aquafina — 150 cs</div>
+        </div>
+        <div class="location-pin" style="left:57%;top:76%;" onclick="openModal('ticket5')">
+          <div class="pin-dot" style="background:#3B6D11;"></div>
+          <div class="pin-label">Doritos — 220 cs</div>
+        </div>
+        <div class="map-legend">
+          <span><span class="legend-dot" style="background:#E24B4A;"></span> Urgent</span>
+          <span><span class="legend-dot" style="background:#BA7517;"></span> Moderate</span>
+          <span><span class="legend-dot" style="background:#3B6D11;"></span> Available</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><i class="ti ti-list"></i> Active surplus tickets near you</div>
+        <div class="card-action">View all 7 →</div>
+      </div>
+      <div class="ticket-list">
+
+        <div class="ticket" onclick="openModal('ticket1')">
+          <div class="ticket-top">
+            <div>
+              <div class="ticket-name">Lay's Classic Chips — 2oz (Case of 48)</div>
+              <div class="ticket-branch">Denton Co. Commissary · 11.2 mi away</div>
+            </div>
+            <span class="urgency high">Expires in 11 days</span>
+          </div>
+          <div class="ticket-meta">
+            <span class="meta-item"><i class="ti ti-box"></i> 480 cases</span>
+            <span class="meta-item"><i class="ti ti-clock"></i> ~4–5 day transfer</span>
+            <span class="meta-item"><i class="ti ti-alert-triangle"></i> Act within 4 days</span>
+            <span class="meta-item"><i class="ti ti-building"></i> Corrections</span>
+          </div>
+          <div class="ticket-footer">
+            <span class="contact-link" onclick="event.stopPropagation();fakeMail('m.reyes@aramark.com')"><i class="ti ti-mail"></i> m.reyes@aramark.com</span>
+            <button class="btn-red" onclick="event.stopPropagation();showClaim('ticket1')">Claim stock</button>
+          </div>
+        </div>
+
+        <div class="ticket" onclick="openModal('ticket2')">
+          <div class="ticket-top">
+            <div>
+              <div class="ticket-name">Gatorade Fruit Punch 20oz (Case of 24)</div>
+              <div class="ticket-branch">AT&T Stadium Concessions · 18.7 mi away</div>
+            </div>
+            <span class="urgency high">Expires in 13 days</span>
+          </div>
+          <div class="ticket-meta">
+            <span class="meta-item"><i class="ti ti-box"></i> 200 cases</span>
+            <span class="meta-item"><i class="ti ti-clock"></i> ~5–6 day transfer</span>
+            <span class="meta-item"><i class="ti ti-alert-triangle"></i> Act within 5 days</span>
+            <span class="meta-item"><i class="ti ti-building"></i> Sports &amp; Leisure</span>
+          </div>
+          <div class="ticket-footer">
+            <span class="contact-link" onclick="event.stopPropagation();fakeMail('t.jackson@aramark.com')"><i class="ti ti-mail"></i> t.jackson@aramark.com</span>
+            <button class="btn-red" onclick="event.stopPropagation();showClaim('ticket2')">Claim stock</button>
+          </div>
+        </div>
+
+        <div class="ticket" onclick="openModal('ticket3')">
+          <div class="ticket-top">
+            <div>
+              <div class="ticket-name">Snickers Fun Size (Case of 36)</div>
+              <div class="ticket-branch">UNT Campus Dining · 22.1 mi away</div>
+            </div>
+            <span class="urgency med">Expires in 28 days</span>
+          </div>
+          <div class="ticket-meta">
+            <span class="meta-item"><i class="ti ti-box"></i> 300 cases</span>
+            <span class="meta-item"><i class="ti ti-clock"></i> ~6–7 day transfer</span>
+            <span class="meta-item"><i class="ti ti-check"></i> 21 days to distribute after arrival</span>
+            <span class="meta-item"><i class="ti ti-building"></i> Education</span>
+          </div>
+          <div class="ticket-footer">
+            <span class="contact-link" onclick="event.stopPropagation();fakeMail('k.okafor@aramark.com')"><i class="ti ti-mail"></i> k.okafor@aramark.com</span>
+            <button class="btn-outline" onclick="event.stopPropagation();showClaim('ticket3')">Claim stock</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="right-col">
+
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><i class="ti ti-robot"></i> BRIDGE AI assistant</div>
+      </div>
+      <div class="ai-chat">
+        <div class="ai-messages" id="chatMessages">
+          <div class="ai-msg bot">Hi J. Chester! You have <strong>2 urgent tickets</strong> that need action within the next 4–5 days to allow time for transfer and distribution before expiry.</div>
+          <div class="ai-msg bot">The Lay's chips from Denton Co. expire in 11 days — estimated transfer is 4–5 days, leaving roughly 6 days to distribute. Recommend claiming today.</div>
+        </div>
+        <div class="ai-input-row">
+          <input class="ai-input" id="aiInput" placeholder="Ask about surplus, logistics, ideas..." onkeydown="if(event.key==='Enter')sendAI()"/>
+          <button class="ai-send" onclick="sendAI()"><i class="ti ti-send"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><i class="ti ti-activity"></i> Recent activity</div>
+      </div>
+      <div class="activity-list">
+        <div class="activity-item"><div class="activity-dot" style="background:#3B6D11;"></div><div><span style="color:#1a1a18;font-weight:500;">Transfer arrived</span> — 120 cs Aquafina from Parker Co. · <span>3 days ago</span></div></div>
+        <div class="activity-item"><div class="activity-dot" style="background:#C8102E;"></div><div><span style="color:#1a1a18;font-weight:500;">New urgent ticket</span> — Lay's Chips, Denton Co. · <span>Today</span></div></div>
+        <div class="activity-item"><div class="activity-dot" style="background:#185FA5;"></div><div><span style="color:#1a1a18;font-weight:500;">Transfer in transit</span> — Doritos to AT&T Stadium · <span>Day 3 of 6</span></div></div>
+        <div class="activity-item"><div class="activity-dot" style="background:#BA7517;"></div><div><span style="color:#1a1a18;font-weight:500;">Ticket posted</span> — 80 cs Ramen, expires 18 days · <span>2 days ago</span></div></div>
+        <div class="activity-item"><div class="activity-dot" style="background:#3B6D11;"></div><div><span style="color:#1a1a18;font-weight:500;">Green Hero +20 pts</span> — Gatorade rescue completed · <span>5 days ago</span></div></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><i class="ti ti-leaf"></i> Your 20x30 impact</div>
+      </div>
+      <div class="impact-body">
+        <div class="impact-row"><span class="impact-label">Cases rescued this month</span><span class="impact-val">347</span></div>
+        <div class="impact-row"><span class="impact-label">Est. waste prevented</span><span class="impact-val green">2,140 lbs</span></div>
+        <div class="impact-row"><span class="impact-label">Write-off value recovered</span><span class="impact-val green">~$4,820</span></div>
+        <div class="progress-bar"><div class="progress-fill" style="width:62%;"></div></div>
+        <div class="progress-label">Region 7 · 62% toward monthly waste reduction goal</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- TICKET DETAIL MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">Ticket detail</div>
+      <button class="modal-close" onclick="closeModal()"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer" id="modalFooter"></div>
+  </div>
+</div>
+
+<!-- CLAIM CONFIRM MODAL -->
+<div class="modal-overlay" id="claimOverlay" onclick="if(event.target===this)closeClaim()">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Confirm claim</div>
+      <button class="modal-close" onclick="closeClaim()"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="warn-box" id="claimWarnBox"><i class="ti ti-robot"></i><span id="aiWarn"></span></div>
+      <div class="detail-row"><span class="detail-label">Item</span><span class="detail-val" id="claimItem">—</span></div>
+      <div class="detail-row"><span class="detail-label">Est. transfer time</span><span class="detail-val" id="claimTransfer">—</span></div>
+      <div class="detail-row"><span class="detail-label">Expires in</span><span class="detail-val" id="claimExpiry">—</span></div>
+      <div class="detail-row"><span class="detail-label">Days to distribute after arrival</span><span class="detail-val" id="claimDistDays">—</span></div>
+      <div class="detail-row"><span class="detail-label">Transfer cost to you</span><span class="detail-val" style="color:#3B6D11;">$0 (internal)</span></div>
+      <div class="detail-row"><span class="detail-label">Cost liability stays with</span><span class="detail-val">Origin branch</span></div>
+      <div style="margin-top:11px;font-size:12px;color:#888;line-height:1.6;">By claiming, you confirm you can receive and distribute this stock before expiry. No penalty if circumstances change — notify the origin branch promptly.</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-red" id="claimConfirmBtn" style="flex:1;" onclick="confirmClaim()">Confirm claim</button>
+      <button class="btn-outline" style="flex:1;" onclick="closeClaim()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- SUCCESS MODAL -->
+<div class="modal-overlay" id="successOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" style="color:#3B6D11;"><i class="ti ti-circle-check"></i> Claim confirmed!</div>
+      <button class="modal-close" onclick="document.getElementById('successOverlay').classList.remove('open')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div style="font-size:13px;color:#666;line-height:1.65;margin-bottom:10px;">The origin branch manager has been notified via Outlook and Teams. Coordinate logistics for pickup or delivery. Expected arrival window shown below.</div>
+      <div class="detail-row"><span class="detail-label">Notified</span><span class="detail-val" id="successContact">—</span></div>
+      <div class="detail-row"><span class="detail-label">Expected arrival</span><span class="detail-val" id="successArrival">—</span></div>
+      <div class="success-green-box">
+        <div class="success-green-title"><i class="ti ti-leaf"></i> +20 Green Hero points earned</div>
+        <div class="success-green-sub">This rescue contributes to Region 7's 20x30 sustainability goal.</div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-red" style="flex:1;" onclick="document.getElementById('successOverlay').classList.remove('open')">Done</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const tickets={
+  ticket1:{title:"Lay's Classic Chips — 2oz (Case of 48)",branch:"Denton Co. Commissary",sector:"Corrections",dist:"11.2 mi",qty:"480 cases",expDays:11,transferDays:"4–5 business days",distDays:6,contact:"m.reyes@aramark.com",mgr:"Marco Reyes",warnType:"danger",warn:"AI: Transfer takes 4–5 days. With 11 days until expiry, you have roughly 6 days to distribute after arrival. Claim today — do not wait.",arrival:"4–5 business days"},
+  ticket2:{title:"Gatorade Fruit Punch 20oz (Case of 24)",branch:"AT&T Stadium Concessions",sector:"Sports & Leisure",dist:"18.7 mi",qty:"200 cases",expDays:13,transferDays:"5–6 business days",distDays:7,contact:"t.jackson@aramark.com",mgr:"Tara Jackson",warnType:"caution",warn:"AI: Transfer takes 5–6 days. With 13 days until expiry, you'll have about 7 days to distribute after arrival. Manageable if claimed this week.",arrival:"5–6 business days"},
+  ticket3:{title:"Snickers Fun Size (Case of 36)",branch:"UNT Campus Dining",sector:"Education",dist:"22.1 mi",qty:"300 cases",expDays:28,transferDays:"6–7 business days",distDays:21,contact:"k.okafor@aramark.com",mgr:"Kofi Okafor",warnType:"safe",warn:"AI: Comfortable window — 28 days to expiry, transfer 6–7 days, leaving ~21 days to distribute after arrival. No urgency, schedule at your convenience.",arrival:"6–7 business days"},
+  ticket4:{title:"Aquafina 20oz (Case of 24)",branch:"Parker Co. Commissary",sector:"Corrections",dist:"14.3 mi",qty:"150 cases",expDays:19,transferDays:"4–5 business days",distDays:14,contact:"s.morales@aramark.com",mgr:"Sofia Morales",warnType:"safe",warn:"AI: 19 days to expiry, transfer 4–5 days — leaves 14 days for distribution. Dry ambient, no cold chain required. Low risk.",arrival:"4–5 business days"},
+  ticket5:{title:"Doritos Nacho Cheese (Case of 48)",branch:"Globe Life Field Concessions",sector:"Sports & Leisure",dist:"19.5 mi",qty:"220 cases",expDays:33,transferDays:"5–7 business days",distDays:26,contact:"d.nguyen@aramark.com",mgr:"David Nguyen",warnType:"safe",warn:"AI: Plenty of time — 33 days to expiry, transfer 5–7 days, leaving ~26 days after arrival. Great candidate for a flash sale or event bundle.",arrival:"5–7 business days"}
+};
+let currentTicketId='';
+function openModal(id){
+  const t=tickets[id];if(!t)return;
+  document.getElementById('modalTitle').textContent=t.title;
+  const uc=t.expDays<=14?'#A32D2D':'#1a1a18';
+  document.getElementById('modalBody').innerHTML=`
+    <div class="detail-row"><span class="detail-label">Branch</span><span class="detail-val">${t.branch}</span></div>
+    <div class="detail-row"><span class="detail-label">Sector</span><span class="detail-val">${t.sector}</span></div>
+    <div class="detail-row"><span class="detail-label">Distance</span><span class="detail-val">${t.dist}</span></div>
+    <div class="detail-row"><span class="detail-label">Quantity available</span><span class="detail-val">${t.qty}</span></div>
+    <div class="detail-row"><span class="detail-label">Expires in</span><span class="detail-val" style="color:${uc}">${t.expDays} days</span></div>
+    <div class="detail-row"><span class="detail-label">Est. transfer time</span><span class="detail-val">${t.transferDays}</span></div>
+    <div class="detail-row"><span class="detail-label">Days to distribute after arrival</span><span class="detail-val">${t.distDays} days</span></div>
+    <div class="detail-row"><span class="detail-label">Transfer cost</span><span class="detail-val" style="color:#3B6D11;">$0 internal</span></div>
+    <div class="detail-row"><span class="detail-label">Contact manager</span><span class="detail-val"><span style="color:#185FA5;cursor:pointer;" onclick="fakeMail('${t.contact}')">${t.contact}</span></span></div>
+  `;
+  document.getElementById('modalFooter').innerHTML=`
+    <button class="btn-red" style="flex:1;" onclick="closeModal();showClaim('${id}')">Claim this stock</button>
+    <button class="btn-outline" style="flex:1;" onclick="fakeMail('${t.contact}')"><i class="ti ti-mail"></i> Contact ${t.mgr.split(' ')[0]}</button>
+  `;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function closeModal(){document.getElementById('modalOverlay').classList.remove('open');}
+function showClaim(id){
+  currentTicketId=id;
+  const t=tickets[id];if(!t)return;
+  document.getElementById('claimItem').textContent=t.title;
+  document.getElementById('claimTransfer').textContent=t.transferDays;
+  document.getElementById('claimExpiry').textContent=t.expDays+' days';
+  document.getElementById('claimDistDays').textContent=t.distDays+' days';
+  const wb=document.getElementById('claimWarnBox');
+  wb.className='warn-box '+t.warnType;
+  document.getElementById('aiWarn').textContent=t.warn;
+  document.getElementById('claimConfirmBtn').textContent=t.warnType==='danger'?'Claim anyway (urgent)':'Confirm claim';
+  document.getElementById('claimOverlay').classList.add('open');
+}
+function closeClaim(){document.getElementById('claimOverlay').classList.remove('open');}
+function confirmClaim(){
+  const t=tickets[currentTicketId];
+  closeClaim();
+  document.getElementById('successContact').textContent=t?t.contact:'—';
+  document.getElementById('successArrival').textContent=t?t.arrival:'—';
+  document.getElementById('successOverlay').classList.add('open');
+}
+function fakeMail(addr){
+  alert('In the live app, this opens:\n\nOutlook / Microsoft Teams DM\n→ '+addr+'\n\n(Placeholder for demo — would launch directly in a live deployment.)');
+}
+const aiReplies=[
+  "Remember: transfer times are 4–7 business days depending on distance. Factor that into your decision before claiming.",
+  "The Lay's chips are the most urgent — 11 days to expiry with a 4–5 day transfer means you should act today.",
+  "Flash sale idea: bundle Snickers and Doritos for a commissary canteen promotion. Both have comfortable windows after transfer.",
+  "Your region has rescued 347 cases this month — you're on track to exceed the regional waste reduction goal.",
+  "For refrigerated items, always verify cold-chain availability before claiming. Dry ambient goods like these have no special transport requirements.",
+  "Tip: coordinate with the origin branch manager directly via the email link on each ticket to align on pickup or delivery logistics."
+];
+let aiIdx=0;
+function sendAI(){
+  const inp=document.getElementById('aiInput');
+  const msgs=document.getElementById('chatMessages');
+  if(!inp.value.trim())return;
+  const u=document.createElement('div');
+  u.className='ai-msg user';u.textContent=inp.value;
+  msgs.appendChild(u);inp.value='';
+  setTimeout(()=>{
+    const b=document.createElement('div');
+    b.className='ai-msg bot';
+    b.textContent=aiReplies[aiIdx%aiReplies.length];
+    aiIdx++;msgs.appendChild(b);
+    msgs.scrollTop=msgs.scrollHeight;
+  },650);
+}
+</script>
+</body>
+</html>
